@@ -1,0 +1,19 @@
+# Build products
+.build/
+build/
+.swiftpm/
+*.xcodeproj/xcuserdata/
+DerivedData/
+
+# Local tool and agent state
+.claude/
+.superpowers/
+.vscode/
+.idea/
+
+# macOS
+.DS_Store
+
+# Secrets never belong in the repository
+.env
+.env.*
