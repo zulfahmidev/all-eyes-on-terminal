@@ -23,7 +23,9 @@ private func zsh(_ script: String, _ command: String) throws -> String {
 }
 @Test func aliasScriptDefinesQuotedAliases() throws {
     let script = AliasScript.script(aliases: ["hi": "echo 'it''s' \"$HOME\"x", "keep": "echo from-aeot"], previouslyApplied: [])
-    #expect(try zsh(script, "hi") == "its \(NSHomeDirectory())x\n")
+    // zsh expands $HOME from the environment, which can differ from the account's home folder.
+    let home = ProcessInfo.processInfo.environment["HOME"] ?? NSHomeDirectory()
+    #expect(try zsh(script, "hi") == "its \(home)x\n")
     #expect(try zsh(script, "keep") == "from-aeot\n")
 }
 @Test func removedAliasRestoresTheOriginalOrIsRemoved() throws {

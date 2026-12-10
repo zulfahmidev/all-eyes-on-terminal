@@ -34,6 +34,10 @@ import Testing
         p.arguments = ["-C", dir.path, "-c", "core.fsmonitor=false", "-c", "user.email=t@t", "-c", "user.name=t", "-c", "commit.gpgsign=false"] + args
         var env = ProcessInfo.processInfo.environment
         env["GIT_TERMINAL_PROMPT"] = "0"
+        // Only the repo's own config: the machine's (e.g. git-lfs's filter.lfs) would change
+        // which drivers the test sees.
+        env["GIT_CONFIG_GLOBAL"] = "/dev/null"
+        env["GIT_CONFIG_NOSYSTEM"] = "1"
         env.merge(extra) { _, new in new }
         p.environment = env
         let out = Pipe()
