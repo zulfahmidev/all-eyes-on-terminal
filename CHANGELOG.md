@@ -6,6 +6,8 @@ All notable changes to AEOT are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.5.1] — 2026-12-11
+
 ### Fixed
 - On macOS 15 (and possibly 14), a tab whose folder isn't inside a git repository no longer
   keeps a CPU core busy forever looking for one, and its branch chip updates again.
