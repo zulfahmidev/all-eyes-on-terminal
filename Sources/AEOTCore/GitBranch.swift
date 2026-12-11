@@ -46,17 +46,24 @@ public enum GitBranch {
     /// The repository's git directory for a folder inside it.
     static func gitDirectory(for directory: String) -> URL? {
         let fm = FileManager.default
-        var dir = URL(fileURLWithPath: directory).standardizedFileURL
-        while true {
-            let dotGit = dir.appendingPathComponent(".git")
+        var dir: String? = URL(fileURLWithPath: directory).standardizedFileURL.path
+        while let current = dir {
+            let dotGit = (current as NSString).appendingPathComponent(".git")
             var isDir: ObjCBool = false
-            if fm.fileExists(atPath: dotGit.path, isDirectory: &isDir) {
-                return isDir.boolValue ? dotGit : resolveGitFile(dotGit, relativeTo: dir)
+            if fm.fileExists(atPath: dotGit, isDirectory: &isDir) {
+                let url = URL(fileURLWithPath: dotGit)
+                return isDir.boolValue ? url : resolveGitFile(url, relativeTo: URL(fileURLWithPath: current, isDirectory: true))
             }
-            let parent = dir.deletingLastPathComponent()
-            if parent.path == dir.path { return nil }
-            dir = parent
+            dir = parentDirectory(of: current)
         }
+        return nil
+    }
+
+    /// The folder above `path`, or nil at "/". Works on strings: on macOS 15
+    /// `URL.deletingLastPathComponent()` turns "/" into "/..", so a URL-based climb never ends.
+    static func parentDirectory(of path: String) -> String? {
+        let parent = (path as NSString).deletingLastPathComponent
+        return parent.isEmpty || parent == path ? nil : parent
     }
 
     private static func resolveGitFile(_ file: URL, relativeTo dir: URL) -> URL? {
