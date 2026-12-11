@@ -33,3 +33,14 @@ private func tempDir() throws -> URL {
     let dir = try tempDir(); defer { try? FileManager.default.removeItem(at: dir) }
     #expect(GitBranch.current(at: dir.path) == nil)
 }
+/// The search climbs folder by folder and must stop at "/". (On macOS 15,
+/// `URL.deletingLastPathComponent()` turns "/" into "/..", so a URL-based climb never ended.)
+@Test func parentDirectoryStopsAtRoot() {
+    #expect(GitBranch.parentDirectory(of: "/a/b") == "/a")
+    #expect(GitBranch.parentDirectory(of: "/a") == "/")
+    #expect(GitBranch.parentDirectory(of: "/") == nil)
+}
+@Test func searchFromRootEnds() {
+    #expect(GitBranch.gitDirectory(for: "/") == nil)
+    #expect(GitBranch.current(at: "/") == nil)
+}
